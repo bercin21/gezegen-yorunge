@@ -1,47 +1,467 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kepler • Gezegen Yörünge Laboratuvarı</title>
+<!doctype html>
+<!--
+  GEO 417E - Build Your Own Planetary Orbit Simulator
+  Author: Feyza Berçin
+  Single self-contained file: open it in any modern browser (no installation or internet needed).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planetary Orbit Simulator | GEO 417E</title>
 <style>
-:root{color-scheme:dark;font:15px system-ui;color:#e4ecfa;background:#080f20}*{box-sizing:border-box}body{margin:0}main{max-width:1400px;margin:auto;padding:28px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}h1{font-size:30px;margin:6px 0}h2{font-size:17px;margin:0 0 16px}.eyebrow{color:#59dcc3;font-size:12px;letter-spacing:3px}p{color:#9facbf;line-height:1.65}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}.panel{background:#111c30;border:1px solid #25334b;border-radius:18px;padding:20px}.space{padding:0;overflow:hidden}canvas{display:block;width:100%;height:490px;background:#0b1426}.legend{padding:16px;font-size:12px;display:flex;flex-wrap:wrap;gap:18px;color:#aebed4}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat{padding:15px;background:#111c30;border:1px solid #25334b;border-radius:12px}.stat small{display:block;color:#96a8c1;font-size:11px}.stat strong{display:block;margin-top:8px;font-size:19px}label{display:block;margin:20px 0 8px;color:#b9c9df;font-size:13px}input[type=range]{width:100%;accent-color:#59dcc3}button,select{border:1px solid #3b506a;border-radius:9px;background:#1c2e47;color:#fff;padding:11px;cursor:pointer}button.primary{background:#59dcc3;color:#092b29;border:none;font-weight:700}button{margin:4px 3px 4px 0}select{width:100%}output{float:right;color:#59dcc3}.check{display:flex;gap:9px;align-items:center;margin:15px 0}.check input{accent-color:#59dcc3}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px}.eq{font:15px ui-monospace,monospace;line-height:2.1;color:#d8e7ff}.hint{font-size:12px}.pill{font-size:12px;color:#59dcc3;border:1px solid #285750;padding:8px 12px;border-radius:20px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;border-bottom:1px solid #25334b;padding:10px 5px}footer{font-size:12px;color:#8f9db1;margin-top:20px}@media(max-width:900px){.layout,.bottom{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}main{padding:16px}canvas{height:390px}header{align-items:flex-start}.pill{display:none}}@media print{body{background:white;color:black}.panel,.stat{background:white;color:black}aside{display:none}.layout{display:block}canvas{height:400px}p,footer{color:#333}}
+:root{color-scheme:dark;font:15px system-ui;color:#e4ecfa;background:#080f20}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1400px;margin:auto;padding:28px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+h1{font-size:30px;margin:6px 0}
+h2{font-size:17px;margin:0 0 16px}
+.eyebrow{color:#59dcc3;font-size:12px;letter-spacing:3px}
+p{color:#9facbf;line-height:1.65}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+.panel{background:#111c30;border:1px solid #25334b;border-radius:18px;padding:20px}
+.space{padding:0;overflow:hidden}
+canvas{display:block;width:100%;height:490px;background:#0b1426}
+.legend{padding:16px;font-size:12px;display:flex;flex-wrap:wrap;gap:18px;color:#aebed4}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}
+.stat{padding:15px;background:#111c30;border:1px solid #25334b;border-radius:12px}
+.stat small{display:block;color:#96a8c1;font-size:11px}
+.stat strong{display:block;margin-top:8px;font-size:19px}
+label{display:block;margin:20px 0 8px;color:#b9c9df;font-size:13px}
+input[type=range]{width:100%;accent-color:#59dcc3}
+button,select{border:1px solid #3b506a;border-radius:9px;background:#1c2e47;color:#fff;padding:11px;cursor:pointer}
+button.primary{background:#59dcc3;color:#092b29;border:none;font-weight:700}
+button{margin:4px 3px 4px 0}
+select{width:100%}
+output{float:right;color:#59dcc3}
+.check{display:flex;gap:9px;align-items:center;margin:15px 0}
+.check input{accent-color:#59dcc3}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.eq{font:15px ui-monospace,monospace;line-height:2.1;color:#d8e7ff}
+.hint{font-size:12px}
+.pill{font-size:12px;color:#59dcc3;border:1px solid #285750;padding:8px 12px;border-radius:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;border-bottom:1px solid #25334b;padding:10px 5px}
+footer{font-size:12px;color:#8f9db1;margin-top:20px}
+@media(max-width:900px){.layout,.bottom{grid-template-columns:1fr}
+.stats{grid-template-columns:1fr 1fr}
+main{padding:16px}
+canvas{height:390px}
+header{align-items:flex-start}
+.pill{display:none}}
+@media print{body{background:white;color:black}
+.panel,.stat{background:white;color:black}
+aside{display:none}
+.layout{display:block}
+canvas{height:400px}
+p,footer{color:#333}}
+
 </style>
-<main><header><div><div class="eyebrow">GEO 417E · İNTERAKTİF LABORATUVAR</div><h1>Gezegen Yörünge Simülatörü</h1><p style="margin:4px 0">Newton'un çekimiyle hareket et. Kepler'in yasalarını keşfet.</p></div><span class="pill">SI birimleri · Velocity Verlet</span></header>
-<div class="layout"><section class="panel space"><canvas id="scene" aria-label="Güneş, eliptik yörünge, gezegen ve vektörlerin iki boyutlu gösterimi"></canvas><div class="legend"><span style="color:#ffc765">● Güneş / odak</span><span style="color:#65b6ff">● Gezegen</span><span style="color:#59dcc3">→ Hız</span><span style="color:#fb8caa">→ İvme</span><span>Kesikli çizgi: kuramsal elips</span></div></section>
-<aside class="panel"><h2>Yörünge kontrolleri</h2><button id="play" class="primary">⏸ Duraklat</button><button id="reset">↺ Sıfırla</button><label for="ecc">Dış merkezlik e <output id="eo"></output></label><input id="ecc" type="range" min="0" max="0.85" step="0.01" value="0.45"><label for="axis">Yarı büyük eksen a <output id="ao"></output></label><input id="axis" type="range" min="0.5" max="3" step="0.1" value="1"><label for="speed">Animasyon hızı <output id="so"></output></label><input id="speed" type="range" min="0.1" max="5" step="0.1" value="1"><label for="preset">Örnek yörünge</label><select id="preset"><option value="custom">Özel</option><option value="earth">Dünya (yaklaşık)</option><option value="mars">Mars (yaklaşık)</option><option value="ellipse">Belirgin elips</option><option value="circle">Daire</option></select><label class="check"><input id="vectors" type="checkbox" checked> Hız ve ivme okları</label><label class="check"><input id="areas" type="checkbox" checked> Eşit zamanlı alanlar</label><p class="hint">1× hızda bir yörünge yaklaşık 20 gerçek saniyede tamamlanır. Parametre değişince gezegen günberiden yeniden başlar.</p><button id="shot">Görseli indir (PNG)</button></aside></div>
-<div class="stats"><div class="stat"><small>YÖRÜNGE PERİYODU T</small><strong id="period"></strong></div><div class="stat"><small>GÜNEŞ'E UZAKLIK r</small><strong id="radius"></strong></div><div class="stat"><small>ANLIK HIZ |v|</small><strong id="velocity"></strong></div><div class="stat"><small>ANLIK İVME |a|</small><strong id="accel"></strong></div></div>
-<div class="bottom"><section class="panel"><h2>Kepler II · Eşit zamanda eşit alan</h2><p>Turkuaz bölge günberiden, mor bölge günöteden başlar. İkisi de <b>T/12</b> sürede taranır. Günberide gezegen daha hızlıdır; açısal açıklık büyür, fakat taranan alan değişmez.</p><table><tr><th>Bölge</th><th>Süre (gün)</th><th>Alan (m²)</th></tr><tr><td style="color:#59dcc3">Günberi sektörü</td><td id="dt1"></td><td id="area1"></td></tr><tr><td style="color:#b39aff">Günöte sektörü</td><td id="dt2"></td><td id="area2"></td></tr></table><p class="hint">Renkli sektörler Kepler denklemiyle hesaplanan analitik referanstır; hareketli gezegen Newton ivmesiyle sayısal olarak ilerletilir.</p><div id="diagnostics" class="hint"></div></section>
-<section class="panel"><h2>Hareketin matematiği</h2><div class="eq">μ = GM☉<br>r̈ = −μ r / |r|³<br>v² = μ(2/r − 1/a)<br>T = 2π √(a³/μ)<br>r<sub>p</sub> = a(1−e), r<sub>a</sub> = a(1+e)<br>dA/dt = |r × v|/2 = sabit<br>M = E − e sin E, A = ab ΔM/2</div><p class="hint">G = 6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻²<br>M☉ = 1.98847 × 10³⁰ kg · 1 AU = 149 597 870 700 m<br>b = a√(1−e²). M: ortalama anomali, E: eksantrik anomali.</p></section></div>
-<footer>Model: sabit Güneş ve kütlesi ihmal edilen tek gezegen; düzlemsel iki cisim yaklaşımı. Hesaplar m, s birimleriyle yürütülür; AU, gün ve km/s yalnızca gösterim içindir. Gezegen/Güneş boyutları ve vektör okları görsel amaçla ölçeklenmiştir. Yeşil ok için sabit hız ölçeği, pembe ok için ayrı sabit ivme ölçeği kullanılır; farklı türde okların uzunlukları doğrudan karşılaştırılamaz. e = 0 için günberi/günöte yönleri keyfî referanslardır. İnternet veya kurulum gerektirmez.</footer></main>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <div class="eyebrow">GEO 417E · INTERACTIVE LAB</div>
+    <h1>Planetary Orbit Simulator</h1>
+    <p style="margin:4px 0">Motion from Newton's gravity, compared with Kepler's laws.</p>
+  </div>
+  <span class="pill">SI units · Velocity Verlet</span>
+</header>
+
+<div class="layout">
+  <section class="panel space">
+    <canvas id="scene" aria-label="Two-dimensional view of the Sun, the elliptical orbit, the planet and its velocity and acceleration vectors"></canvas>
+    <div class="legend">
+      <span style="color:#ffc765">● Sun (at a focus)</span>
+      <span style="color:#65b6ff">● Planet</span>
+      <span style="color:#59dcc3">→ Velocity</span>
+      <span style="color:#fb8caa">→ Acceleration</span>
+      <span>Dashed line: theoretical ellipse</span>
+    </div>
+  </section>
+  <aside class="panel">
+    <h2>Orbit controls</h2>
+    <button id="play" class="primary">⏸ Pause</button><button id="reset">↺ Reset</button>
+    <label for="ecc">Eccentricity e <output id="eo"></output></label>
+    <input id="ecc" type="range" min="0" max="0.85" step="0.01" value="0.45">
+    <label for="axis">Semi-major axis a <output id="ao"></output></label>
+    <input id="axis" type="range" min="0.5" max="3" step="0.1" value="1">
+    <label for="speed">Simulation speed <output id="so"></output></label>
+    <input id="speed" type="range" min="0.1" max="5" step="0.1" value="1">
+    <label for="preset">Example orbit</label>
+    <select id="preset">
+      <option value="custom">Custom</option>
+      <option value="earth">Earth (approximate)</option>
+      <option value="mars">Mars (approximate)</option>
+      <option value="ellipse">Strongly elliptical</option>
+      <option value="circle">Circle</option>
+    </select>
+    <label class="check"><input id="vectors" type="checkbox" checked> Velocity and acceleration vectors</label>
+    <label class="check"><input id="areas" type="checkbox" checked> Equal-time areas</label>
+    <p class="hint">At 1× speed one orbit takes about 20 real seconds. Changing e or a restarts the planet at perihelion.</p>
+    <button id="shot">Download image (PNG)</button>
+  </aside>
+</div>
+
+<div class="stats">
+  <div class="stat"><small>ORBITAL PERIOD T</small><strong id="period"></strong></div>
+  <div class="stat"><small>SEMI-MAJOR AXIS a</small><strong id="semi"></strong></div>
+  <div class="stat"><small>DISTANCE TO SUN r</small><strong id="radius"></strong></div>
+  <div class="stat"><small>SPEED |v|</small><strong id="velocity"></strong></div>
+  <div class="stat"><small>ACCELERATION |a|</small><strong id="accel"></strong></div>
+</div>
+
+<div class="bottom">
+  <section class="panel">
+    <h2>Kepler's Second Law · Equal areas in equal times</h2>
+    <p>The turquoise sector starts at perihelion and the purple one at aphelion. Both are swept in the same time, <b>T/12</b>. Near perihelion the planet is faster, so the angle is wider, but the area is the same.</p>
+    <table>
+      <tr><th>Sector</th><th>Time (days)</th><th>Area (m²)</th></tr>
+      <tr><td style="color:#59dcc3">From perihelion</td><td id="dt1"></td><td id="area1"></td></tr>
+      <tr><td style="color:#b39aff">From aphelion</td><td id="dt2"></td><td id="area2"></td></tr>
+    </table>
+    <p class="hint">Each area is measured separately by adding up thin triangles. Theory (πab/12): <span id="areaT"></span> m².</p>
+    <div id="diagnostics" class="hint"></div>
+  </section>
+  <section class="panel">
+    <h2>Equations used</h2>
+    <div class="eq">F = G M☉ m / r²  (Newton)<br>
+<b>a</b> = −G M☉ <b>r</b> / |<b>r</b>|³<br>
+v² = G M☉ (2/r − 1/a)<br>
+T = 2π √(a³ / G M☉)<br>
+r<sub>p</sub> = a(1 − e),  r<sub>a</sub> = a(1 + e),  b = a√(1 − e²)<br>
+dA/dt = |<b>r</b> × <b>v</b>| / 2 = constant<br>
+M = E − e sin E  (Kepler's equation)</div>
+    <p class="hint">Bold <b>a</b> is the acceleration vector; plain a is the semi-major axis.<br>
+G = 6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻² · M☉ = 1.98847 × 10³⁰ kg · 1 AU = 149 597 870 700 m<br>
+M: mean anomaly, E: eccentric anomaly.</p>
+  </section>
+</div>
+<footer>Model: one planet of negligible mass around a fixed Sun (two-body problem in a plane). All calculations use metres, seconds and kilograms; AU, days and km/s are for display only. The Sun, the planet and the arrows are not drawn to scale. Velocity and acceleration arrows use different scales, and very long acceleration arrows are shortened (marked “acceleration not to scale”). For e = 0, perihelion and aphelion are only reference directions.</footer>
+</main>
+
 <script>
 'use strict';
-const $=id=>document.getElementById(id),G=6.67430e-11,MS=1.98847e30,MU=G*MS,AU=149597870700,DAY=86400,TAU=2*Math.PI;
-const canvas=$('scene'),ctx=canvas.getContext('2d');
-let e,a,b,T,state,t=0,running=true,last=0,energy0,h0,trail=[],nextTrail=0;
-// Newtonian acceleration: a = F/m = -GM r/|r|^3. SI throughout.
-function acceleration(x,y){const r=Math.hypot(x,y),k=-MU/(r*r*r);return [k*x,k*y]}
-function invariants(){const {x,y,vx,vy}=state;return [0.5*(vx*vx+vy*vy)-MU/Math.hypot(x,y),x*vy-y*vx]}
-function reset(){e=+$('ecc').value;a=+$('axis').value*AU;b=a*Math.sqrt(1-e*e);T=TAU*Math.sqrt(a*a*a/MU);const rp=a*(1-e);state={x:rp,y:0,vx:0,vy:Math.sqrt(MU*(1+e)/rp)};t=0;trail=[];nextTrail=0;[energy0,h0]=invariants();$('eo').textContent=e.toFixed(2);$('ao').textContent=(a/AU).toFixed(1)+' AU';draw()}
-// Velocity Verlet is a second-order, time-reversible symplectic integrator.
-// Half-kick, full drift, half-kick: both kicks use Newton's gravity.
-// Substeps resolve the rapid perihelion passage even at e=0.85. A whole
-// animation frame is split evenly, so no physical time is discarded.
-function step(dt){let [ax,ay]=acceleration(state.x,state.y);state.vx+=ax*dt/2;state.vy+=ay*dt/2;state.x+=state.vx*dt;state.y+=state.vy*dt;[ax,ay]=acceleration(state.x,state.y);state.vx+=ax*dt/2;state.vy+=ay*dt/2;t+=dt}
-function advance(seconds){const maxStep=T/16000*Math.pow(1-e,1.5),n=Math.ceil(seconds/maxStep),dt=seconds/n;for(let i=0;i<n;i++){step(dt);if(t>=nextTrail){trail.push([state.x,state.y]);if(trail.length>1600)trail.shift();nextTrail=t+T/1200}}}
-// Kepler's equation supplies only the analytic comparison sectors, never
-// the animated planet's position. Newton iteration solves M=E-e sin(E).
-function eccentric(M){let E=M;for(let i=0;i<30;i++){const d=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));E-=d;if(Math.abs(d)<1e-13)break}return E}
-function point(M){const E=eccentric(M);return [a*(Math.cos(E)-e),b*Math.sin(E)]}
-function arrow(x,y,dx,dy,color){const len=Math.hypot(dx,dy);if(len<1)return;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();const ang=Math.atan2(dy,dx);ctx.beginPath();ctx.moveTo(x+dx,y+dy);ctx.lineTo(x+dx-9*Math.cos(ang-.4),y+dy-9*Math.sin(ang-.4));ctx.lineTo(x+dx-9*Math.cos(ang+.4),y+dy-9*Math.sin(ang+.4));ctx.fill()}
-function draw(){const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const s=Math.min((w-110)/(2*a),(h-110)/(2*a)),cx=w/2+a*e*s,cy=h/2,px=x=>cx+x*s,py=y=>cy-y*s;
-ctx.strokeStyle='#1b2a42';ctx.lineWidth=1;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(0,cy+i*a*s/2);ctx.lineTo(w,cy+i*a*s/2);ctx.stroke()}ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.moveTo(cx,0);ctx.lineTo(cx,h);ctx.stroke();ctx.fillStyle='#7388a7';ctx.font='11px system-ui';ctx.fillText('x (AU)',w-49,cy-8);ctx.fillText('y (AU)',Math.min(cx+8,w-50),18);ctx.fillText('0',cx+5,cy+16);
-// Axis ticks keep the plotted coordinate system quantitative.
-for(let q=-2;q<=2;q++){const x=q*a/2;if(px(x)>12&&px(x)<w-50){ctx.fillText((x/AU).toFixed(2),px(x)-12,cy+28)}}
-if($('areas').checked){for(const [start,color] of [[0,'#59dcc3'],[Math.PI,'#b39aff']]){ctx.beginPath();ctx.moveTo(cx,cy);for(let j=0;j<=120;j++){const p=point(start+TAU/12*j/120);ctx.lineTo(px(p[0]),py(p[1]))}ctx.closePath();ctx.globalAlpha=.24;ctx.fillStyle=color;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=color;ctx.stroke()}}
-ctx.strokeStyle='#677d9d';ctx.setLineDash([5,6]);ctx.beginPath();ctx.ellipse(w/2,cy,a*s,b*s,0,0,TAU);ctx.stroke();ctx.setLineDash([]);
-ctx.strokeStyle='#4289bb';ctx.lineWidth=2;ctx.beginPath();trail.forEach((p,i)=>i?ctx.lineTo(px(p[0]),py(p[1])):ctx.moveTo(px(p[0]),py(p[1])));ctx.stroke();
-ctx.font='12px system-ui';ctx.fillStyle='#afbdd2';ctx.fillText('Günberi',px(a*(1-e))-42,cy-22);ctx.fillText('Günöte',px(-a*(1+e))-8,cy-22);for(const x of [a*(1-e),-a*(1+e)]){ctx.beginPath();ctx.arc(px(x),cy,4,0,TAU);ctx.fill()}
-const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,32);glow.addColorStop(0,'#ffbd5388');glow.addColorStop(1,'#ffbd5300');ctx.fillStyle=glow;ctx.fillRect(cx-32,cy-32,64,64);ctx.fillStyle='#ffc765';ctx.beginPath();ctx.arc(cx,cy,10,0,TAU);ctx.fill();ctx.fillText('Güneş',cx-18,cy+48);
-const x=px(state.x),y=py(state.y);ctx.fillStyle='#65b6ff';ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fill();if($('vectors').checked){const vref=Math.sqrt(MU/a),aref=MU/(a*a),[ax,ay]=acceleration(state.x,state.y);arrow(x,y,45*state.vx/vref,-45*state.vy/vref,'#59dcc3');arrow(x,y,12*ax/aref,-12*ay/aref,'#fb8caa')}
-ctx.fillStyle='#93a9c7';ctx.fillText('t = '+(t/DAY).toFixed(1)+' gün  ·  '+(t/T).toFixed(2)+' tur',18,25);ctx.fillText('a = '+(a/AU).toFixed(1)+' AU  ·  e = '+e.toFixed(2),18,h-18);
-$('period').textContent=(T/DAY).toFixed(2)+' gün';$('radius').textContent=(Math.hypot(state.x,state.y)/AU).toFixed(3)+' AU';$('velocity').textContent=(Math.hypot(state.vx,state.vy)/1000).toFixed(2)+' km/s';$('accel').textContent=Math.hypot(...acceleration(state.x,state.y)).toExponential(3)+' m/s²';const area=Math.PI*a*b/12;for(const id of ['dt1','dt2'])$(id).textContent=(T/DAY/12).toFixed(2);for(const id of ['area1','area2'])$(id).textContent=area.toExponential(5);const [en,hh]=invariants();$('diagnostics').textContent='Sayısal denetim · Bağıl enerji sapması: '+(Math.abs((en-energy0)/energy0)*100).toExponential(2)+' % · Açısal momentum sapması: '+(Math.abs((hh-h0)/h0)*100).toExponential(2)+' %';$('so').textContent=(+$('speed').value).toFixed(1)+'×';}
-$('play').onclick=()=>{running=!running;$('play').textContent=running?'⏸ Duraklat':'▶ Oynat'};$('reset').onclick=reset;for(const id of ['ecc','axis'])$(id).oninput=()=>{$('preset').value='custom';reset()};$('speed').oninput=draw;for(const id of ['vectors','areas'])$(id).onchange=draw;$('preset').onchange=()=>{const values={earth:[.02,1],mars:[.09,1.5],ellipse:[.65,1],circle:[0,1]}[$('preset').value];if(values){$('ecc').value=values[0];$('axis').value=values[1];reset()}};$('shot').onclick=()=>{draw();const link=document.createElement('a');link.download='yorunge.png';link.href=canvas.toDataURL('image/png');link.click()};window.addEventListener('resize',draw);
-// Clamp wall-clock dt after an inactive tab to avoid a sudden huge jump.
-function frame(now){if(last&&running)advance(Math.min((now-last)/1000,.05)*T/20*(+$('speed').value));last=now;draw();requestAnimationFrame(frame)}reset();requestAnimationFrame(frame);
-</script></html>
+/* =====================================================================
+   1. PHYSICS
+
+   Newton's law of universal gravitation: the Sun pulls the planet with
+        F = G * Msun * m / r^2,   directed towards the Sun.
+   Dividing by the planet's mass m (Newton's 2nd law, a = F/m) gives
+        a_vec = -G * Msun * r_vec / |r|^3
+   where r_vec points from the Sun to the planet. The planet's mass
+   cancels, so it is not needed. The minus sign means "towards the Sun".
+
+   Assumptions: the Sun is fixed at the origin (its mass is far larger),
+   there is only one planet, and the motion stays in the x-y plane.
+
+   What follows from this law (Kepler's laws):
+     1st: the orbit is an ellipse with the Sun at one focus.
+     2nd: the Sun-planet line sweeps equal areas in equal times. Gravity
+          points at the Sun, so it has no torque, and the angular momentum
+          per unit mass h = |r x v| is constant. Since dA/dt = h/2, the
+          area rate is constant too.
+     3rd: T^2 is proportional to a^3:  T = 2*pi*sqrt(a^3 / (G*Msun)).
+
+   2. NUMERICAL INTEGRATION: VELOCITY VERLET
+
+   The equation of motion is solved in small time steps dt:
+        v(t + dt/2) = v(t)        + a(t)      * dt/2    (half kick)
+        x(t + dt)   = x(t)        + v(t+dt/2) * dt      (drift)
+        a(t + dt)   = Newton's law at the new position
+        v(t + dt)   = v(t + dt/2) + a(t + dt) * dt/2    (half kick)
+
+   Why not the simpler Euler method? Explicit Euler gains energy at every
+   step, so the planet would slowly spiral outwards. Velocity Verlet is
+     - second order: halving dt makes the error about 4 times smaller,
+     - symplectic: the energy error stays bounded instead of growing,
+     - exact in angular momentum for a central force (up to rounding),
+       which is what Kepler's second law needs.
+
+   3. UNITS
+
+   Every variable below is in SI units (m, s, kg, m/s, m/s^2). Conversion
+   to AU, days and km/s happens only when a value is written on screen.
+   ===================================================================== */
+
+const $ = id => document.getElementById(id);
+
+// Physical constants (SI)
+const G   = 6.67430e-11;      // gravitational constant [m^3 kg^-1 s^-2]
+const MS  = 1.98847e30;       // mass of the Sun [kg]
+const MU  = G * MS;           // gravitational parameter of the Sun [m^3 s^-2]
+const AU  = 149597870700;     // astronomical unit [m]
+const DAY = 86400;            // one day [s]
+const TAU = 2 * Math.PI;
+
+const canvas = $('scene'), ctx = canvas.getContext('2d');
+
+// Orbit shape: eccentricity e [-], semi-major axis a [m], semi-minor axis b [m], period T [s]
+let e, a, b, T;
+// Planet state: position x, y [m] and velocity vx, vy [m/s]; t is simulated time [s]
+let state, t = 0;
+let running = true, last = 0;
+let energy0, h0;              // initial energy and angular momentum, for the accuracy check
+let trail = [], nextTrail = 0;
+let sectors = [];             // the two Kepler sectors: {points, area, color}
+
+/* ---------- Physics ---------- */
+
+// Acceleration from Newton's law: a_vec = -G*Msun*r_vec/|r|^3   [m/s^2]
+function acceleration(x, y) {
+  const r = Math.hypot(x, y);
+  const k = -MU / (r * r * r);
+  return [k * x, k * y];
+}
+
+// Quantities that must stay constant, both per unit planet mass:
+//   energy            v^2/2 - G*Msun/r   [J/kg]
+//   angular momentum  x*vy - y*vx        [m^2/s]
+function invariants() {
+  const {x, y, vx, vy} = state;
+  return [0.5 * (vx * vx + vy * vy) - MU / Math.hypot(x, y), x * vy - y * vx];
+}
+
+// Read the sliders and place the planet at perihelion, the closest point.
+// There r = a(1-e) and the velocity is perpendicular to the radius. Its size
+// comes from the vis-viva equation v^2 = G*Msun*(2/r - 1/a), which at
+// perihelion simplifies to v = sqrt(G*Msun*(1+e)/r).
+function reset() {
+  e = +$('ecc').value;
+  a = +$('axis').value * AU;                    // AU -> m
+  b = a * Math.sqrt(1 - e * e);
+  T = TAU * Math.sqrt(a * a * a / MU);          // Kepler's third law
+  const rp = a * (1 - e);
+  state = {x: rp, y: 0, vx: 0, vy: Math.sqrt(MU * (1 + e) / rp)};
+  t = 0; trail = []; nextTrail = 0;
+  [energy0, h0] = invariants();
+  sectors = [makeSector(0, '#59dcc3'), makeSector(Math.PI, '#b39aff')];
+  draw();
+}
+
+/* ---------- Numerical integration ---------- */
+
+// One velocity Verlet step of length dt [s]: half kick, drift, half kick.
+function step(dt) {
+  let [ax, ay] = acceleration(state.x, state.y);
+  state.vx += ax * dt / 2;                      // half kick with the old acceleration
+  state.vy += ay * dt / 2;
+  state.x  += state.vx * dt;                    // drift with the half-step velocity
+  state.y  += state.vy * dt;
+  [ax, ay] = acceleration(state.x, state.y);    // Newton's law at the new position
+  state.vx += ax * dt / 2;                      // half kick with the new acceleration
+  state.vy += ay * dt / 2;
+  t += dt;
+}
+
+// Advance the simulation by "seconds" of simulated time using many small steps.
+// The planet moves fastest at perihelion, and the time scale there shrinks like
+// (1-e)^1.5, so the step is made smaller by the same factor for eccentric orbits.
+function advance(seconds) {
+  const maxStep = T / 16000 * Math.pow(1 - e, 1.5);
+  const n = Math.ceil(seconds / maxStep), dt = seconds / n;
+  for (let i = 0; i < n; i++) {
+    step(dt);
+    if (t >= nextTrail) {                       // store about 1200 trail points per orbit
+      trail.push([state.x, state.y]);
+      if (trail.length > 1600) trail.shift();
+      nextTrail = t + T / 1200;
+    }
+  }
+}
+
+/* ---------- Kepler's second law ----------
+   The coloured sectors come from the analytical solution, not from the
+   integrator, so they are an independent reference for the moving planet.
+   The mean anomaly M = 2*pi*t/T grows uniformly in time. Kepler's equation
+   M = E - e*sin(E) links it to the eccentric anomaly E, which gives the
+   position:  x = a(cos E - e),  y = b sin E.                              */
+
+// Solve Kepler's equation for E with Newton-Raphson iteration.
+function eccentric(M) {
+  let E = M;
+  for (let i = 0; i < 30; i++) {
+    const d = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    E -= d;
+    if (Math.abs(d) < 1e-13) break;
+  }
+  return E;
+}
+
+// Position [m] on the ellipse at mean anomaly M (Sun at the origin)
+function point(M) {
+  const E = eccentric(M);
+  return [a * (Math.cos(E) - e), b * Math.sin(E)];
+}
+
+// Sector swept during T/12, starting at mean anomaly M0 (0 = perihelion,
+// pi = aphelion). The area is the sum of thin triangles Sun-P1-P2, each with
+// area |x1*y2 - x2*y1| / 2. The two sectors are measured separately, so their
+// equality is a result and not an assumption.
+function makeSector(M0, color) {
+  const N = 600, points = [];
+  for (let j = 0; j <= N; j++) points.push(point(M0 + TAU / 12 * j / N));
+  let area = 0;
+  for (let j = 0; j < N; j++) {
+    const [x1, y1] = points[j], [x2, y2] = points[j + 1];
+    area += Math.abs(x1 * y2 - x2 * y1) / 2;
+  }
+  return {points, area, color};
+}
+
+/* ---------- Drawing ---------- */
+
+// Draw an arrow from pixel (x, y) with pixel components (dx, dy)
+function arrow(x, y, dx, dy, color) {
+  const len = Math.hypot(dx, dy);
+  if (len < 1) return;
+  ctx.strokeStyle = ctx.fillStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y + dy); ctx.stroke();
+  const ang = Math.atan2(dy, dx);
+  ctx.beginPath();
+  ctx.moveTo(x + dx, y + dy);
+  ctx.lineTo(x + dx - 9 * Math.cos(ang - .4), y + dy - 9 * Math.sin(ang - .4));
+  ctx.lineTo(x + dx - 9 * Math.cos(ang + .4), y + dy - 9 * Math.sin(ang + .4));
+  ctx.fill();
+}
+
+function draw() {
+  // Match the canvas to the screen resolution
+  const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  // World -> screen: s is pixels per metre and (cx, cy) is the Sun. The ellipse
+  // is centred on the canvas, so the Sun sits a*e to the right of the centre.
+  // Screen y points down, hence the minus sign in py.
+  const s = Math.min((w - 110) / (2 * a), (h - 110) / (2 * a));
+  const cx = w / 2 + a * e * s, cy = h / 2;
+  const px = x => cx + x * s, py = y => cy - y * s;
+
+  // Coordinate axes (origin at the Sun) with ticks and grid every a/2, in AU
+  ctx.font = '11px system-ui'; ctx.lineWidth = 1;
+  for (let q = -8; q <= 8; q++) {
+    const c = q * a / 2, label = (c / AU).toFixed(2), X = px(c), Y = py(c);
+    ctx.strokeStyle = q ? '#17243a' : '#34486a';
+    ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, h); ctx.moveTo(0, Y); ctx.lineTo(w, Y); ctx.stroke();
+    ctx.fillStyle = '#7388a7';
+    if (X > 30 && X < w - 30) { ctx.textAlign = 'center'; ctx.fillText(label, X, h - 34); }
+    if (Y > 45 && Y < h - 50) { ctx.textAlign = 'left'; ctx.fillText(label, 8, Y - 4); }
+  }
+  ctx.textAlign = 'left';
+  ctx.fillText('x (AU)', w - 44, cy - 8);
+  ctx.fillText('y (AU)', Math.min(cx + 8, w - 50), 18);
+
+  // Kepler II sectors
+  if ($('areas').checked) for (const {points, color} of sectors) {
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    for (const [x, y] of points) ctx.lineTo(px(x), py(y));
+    ctx.closePath();
+    ctx.globalAlpha = .24; ctx.fillStyle = color; ctx.fill();
+    ctx.globalAlpha = 1; ctx.strokeStyle = color; ctx.stroke();
+  }
+
+  // Theoretical ellipse (dashed) and the path actually integrated (solid)
+  ctx.strokeStyle = '#677d9d'; ctx.setLineDash([5, 6]);
+  ctx.beginPath(); ctx.ellipse(w / 2, cy, a * s, b * s, 0, 0, TAU); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#4289bb'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  trail.forEach(([x, y], i) => i ? ctx.lineTo(px(x), py(y)) : ctx.moveTo(px(x), py(y)));
+  ctx.stroke();
+
+  // Sun
+  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 32);
+  glow.addColorStop(0, '#ffbd5388'); glow.addColorStop(1, '#ffbd5300');
+  ctx.fillStyle = glow; ctx.fillRect(cx - 32, cy - 32, 64, 64);
+  ctx.fillStyle = '#ffc765';
+  ctx.beginPath(); ctx.arc(cx, cy, 10, 0, TAU); ctx.fill();
+  ctx.font = '12px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('Sun', cx, cy + 30);
+
+  // Perihelion (closest) and aphelion (farthest), labelled outside the ellipse
+  for (const [x, name, align, off] of [[a * (1 - e), 'Perihelion', 'left', 10], [-a * (1 + e), 'Aphelion', 'right', -10]]) {
+    ctx.fillStyle = '#e4ecfa'; ctx.textAlign = align;
+    ctx.beginPath(); ctx.arc(px(x), cy, 4, 0, TAU); ctx.fill();
+    ctx.fillText(name, px(x) + off, cy + 18);
+  }
+  ctx.textAlign = 'left';
+
+  // Planet and its instantaneous vectors
+  const x = px(state.x), y = py(state.y);
+  const [ax, ay] = acceleration(state.x, state.y), acc = Math.hypot(ax, ay);
+  ctx.fillStyle = '#65b6ff';
+  ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU); ctx.fill();
+  if ($('vectors').checked) {
+    // Reference values: speed and acceleration on a circular orbit of radius a.
+    // Acceleration grows as 1/r^2, so its arrow is limited to 100 px.
+    const vref = Math.sqrt(MU / a), aref = MU / (a * a);
+    const full = 22 * acc / aref, len = Math.min(full, 100);
+    arrow(x, y, 45 * state.vx / vref, -45 * state.vy / vref, '#59dcc3');
+    arrow(x, y, len * ax / acc, -len * ay / acc, '#fb8caa');
+    if (full > len) { ctx.fillStyle = '#fb8caa'; ctx.textAlign = 'right'; ctx.fillText('acceleration not to scale', w - 14, h - 12); ctx.textAlign = 'left'; }
+  }
+  ctx.fillStyle = '#93a9c7';
+  ctx.fillText('t = ' + (t / DAY).toFixed(1) + ' days  ·  ' + (t / T).toFixed(2) + ' orbits', 18, 25);
+  ctx.fillText('a = ' + (a / AU).toFixed(1) + ' AU  ·  e = ' + e.toFixed(2), 18, h - 12);
+  showNumbers(acc);
+}
+
+// Write the values below the canvas. SI values are converted only here.
+function showNumbers(acc) {
+  $('eo').textContent = e.toFixed(2);
+  $('ao').textContent = (a / AU).toFixed(1) + ' AU';
+  $('so').textContent = (+$('speed').value).toFixed(1) + '×';
+  $('period').textContent = (T / DAY).toFixed(2) + ' days';
+  $('semi').textContent = (a / AU).toFixed(2) + ' AU';
+  $('radius').textContent = (Math.hypot(state.x, state.y) / AU).toFixed(3) + ' AU';
+  $('velocity').textContent = (Math.hypot(state.vx, state.vy) / 1000).toFixed(2) + ' km/s';
+  $('accel').textContent = acc.toExponential(3) + ' m/s²';
+  $('dt1').textContent = $('dt2').textContent = (T / DAY / 12).toFixed(2);
+  $('area1').textContent = sectors[0].area.toExponential(4);
+  $('area2').textContent = sectors[1].area.toExponential(4);
+  $('areaT').textContent = (Math.PI * a * b / 12).toExponential(4);
+  // Accuracy check: both drifts should stay very close to zero
+  const [en, hh] = invariants();
+  $('diagnostics').textContent =
+    'Numerical check · Relative energy drift: ' + (Math.abs((en - energy0) / energy0) * 100).toExponential(2) +
+    ' % · Angular momentum drift: ' + (Math.abs((hh - h0) / h0) * 100).toExponential(2) + ' %';
+}
+
+/* ---------- User interface ---------- */
+
+$('play').onclick = () => { running = !running; $('play').textContent = running ? '⏸ Pause' : '▶ Play'; };
+$('reset').onclick = reset;
+for (const id of ['ecc', 'axis']) $(id).oninput = () => { $('preset').value = 'custom'; reset(); };
+$('speed').oninput = draw;
+for (const id of ['vectors', 'areas']) $(id).onchange = draw;
+$('preset').onchange = () => {                  // [eccentricity, semi-major axis in AU], rounded to the slider steps
+  const values = {earth: [.02, 1], mars: [.09, 1.5], ellipse: [.65, 1], circle: [0, 1]}[$('preset').value];
+  if (values) { $('ecc').value = values[0]; $('axis').value = values[1]; reset(); }
+};
+$('shot').onclick = () => {
+  draw();
+  const link = document.createElement('a');
+  link.download = 'orbit.png'; link.href = canvas.toDataURL('image/png'); link.click();
+};
+window.addEventListener('resize', draw);
+
+// Animation loop. At 1x speed one orbit (T) takes 20 real seconds. The real time
+// per frame is limited to 0.05 s to avoid a jump after the tab was in the background.
+function frame(now) {
+  if (last && running) advance(Math.min((now - last) / 1000, .05) * T / 20 * (+$('speed').value));
+  last = now;
+  draw();
+  requestAnimationFrame(frame);
+}
+reset();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
